@@ -22,16 +22,20 @@ and 15,932 monsters, all with 0.5.0 templates, models and names.
 - **Windows** (the 2005 client is a 32-bit Windows executable; tested on Windows 11).
 - **Python 3.10 or newer** on the PATH (`py` or `python`). The server only uses the standard library.
 - **The 0.5.0 Closed Beta client archive** `Perfect-world2_closebeta047.rar` (it also circulates as
-  `world2_closebeta047-470bfb6f41947f8c0d5ebcab390e838621326a72.rar`; that hex is its SHA-1), placed in the
-  project folder with any name ending in `.rar`. It is read in place with Windows' own `tar.exe` (Windows 10
-  1803 or newer): nothing needs to be extracted. `data1.cab` + `data2.cab` already extracted (in the project
-  folder or in `PW_DISK1` / `PW_DISK2`) also work. Every installed file can be checked against
-  [`tools/client_0.5.0_closedbeta.sha256`](tools/client_0.5.0_closedbeta.sha256) (690 files;
-  `ElementClient.exe` = `d7478016e3253dd7087d6346735b819bcdc76c2b909a38f73fb8be795e76b3c6`).
+  `world2_closebeta047-470bfb6f41947f8c0d5ebcab390e838621326a72.rar`; that hex is its SHA-1). You can get the
+  archive from [Google Drive](https://drive.google.com/file/d/1SoUUhoDnfnSNXEcO8pBwMf943MIM6rrk/view).
+  Place the downloaded `.rar` file in the project folder; it can have any filename as long as it ends in `.rar`.
+  It is read in place with Windows' own `tar.exe` (Windows 10 1803 or newer): nothing needs to be extracted.
+  `data1.cab` + `data2.cab` already extracted (in the project folder or in `PW_DISK1` / `PW_DISK2`) also work.
+  Every installed file can be checked against [`tools/client_0.5.0_closedbeta.sha256`](tools/client_0.5.0_closedbeta.sha256)
+  (690 files; `ElementClient.exe` = `d7478016e3253dd7087d6346735b819bcdc76c2b909a38f73fb8be795e76b3c6`).
 
 ## How to run
 
-1. Put `Perfect-world2_closebeta047.rar` in the project folder.
+1. Download **`Perfect-world2_closebeta047.rar`** from [Google Drive](https://drive.google.com/file/d/1SoUUhoDnfnSNXEcO8pBwMf943MIM6rrk/view)
+   and place it in the project folder. The downloaded file may keep its original name, provided it ends in `.rar`.
+   You do not need to extract it. Alternatively, place the extracted `data1.cab` and `data2.cab` files in the
+   project folder or in `PW_DISK1` / `PW_DISK2`.
 2. Double-click **`IniciarJogo.bat`**. On the first run it:
    - installs the client into `pw-2005` straight from the archive's two CD files, without extracting the
      archive and without running the 2005 installer (`tools/install_client.py`, about a minute); it checks
