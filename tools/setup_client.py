@@ -14,7 +14,7 @@ Changes made (the originals are kept next to the files and RestaurarClienteOrigi
                                         (copy: ElementClient.exe.orig)
 Unlike the 0.7.2 public beta, this version has no server list (configs.pck has no serverlist.txt) and no
 currentserver.ini: it connects straight to the address in dbserver.conf.
-The game must be started with the argument  game:pw  (as its launcher does), see IniciarJogo.bat.
+The game must be started with the argument  game:pw  (as its launcher does), see tools/abrir_jogo.bat.
 
 usage: python tools/setup_client.py [client folder]      (default: ./pw-2005)
 """

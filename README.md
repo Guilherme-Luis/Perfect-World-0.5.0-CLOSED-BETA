@@ -36,22 +36,25 @@ and 15,932 monsters, all with 0.5.0 templates, models and names.
    and place it in the project folder. The downloaded file may keep its original name, provided it ends in `.rar`.
    You do not need to extract it. Alternatively, place the extracted `data1.cab` and `data2.cab` files in the
    project folder or in `PW_DISK1` / `PW_DISK2`.
-2. Double-click **`IniciarJogo.bat`**. On the first run it:
+2. Double-click **`IniciarInstalador.bat`** (step 1 of 2, "installer"). It:
    - installs the client into `pw-2005` straight from the archive's two CD files, without extracting the
-     archive and without running the 2005 installer (`tools/install_client.py`, about a minute); it checks
-     the archive's SHA-1 and then the 690 installed files against the SHA-256 list;
+     archive and without running the 2005 installer (`tools/install_client.py`, about a minute, only the first
+     time); it checks the archive's SHA-1 and then the 690 installed files against the SHA-256 list (on later
+     runs it only verifies the installed files);
    - prepares the client for the local server (`tools/setup_client.py`, see
-     [Changes made to the client](#changes-made-to-the-client));
-   - opens the server in its own window (port **29050**, so that the 0.7.2 server on port 29000 can run at the
-     same time) and starts the game.
-3. On the closed test notice (测试说明) click **确定** (OK).
-4. Type any user name and password and click **进入游戏**: the account is created on the spot. Create a
+     [Changes made to the client](#changes-made-to-the-client)).
+3. Double-click **`IniciarServidor.bat`** (step 2 of 2, "server"). It starts the server in its window (port
+   **29050**, so that the 0.7.2 server on port 29000 can run at the same time) and opens the game as soon as the
+   server is ready. Keep that window open while playing. If the server is already running, it only opens the
+   game; if the game is already open, it does nothing.
+4. On the closed test notice (测试说明) click **确定** (OK).
+5. Type any user name and password and click **进入游戏**: the account is created on the spot. Create a
    character with **创建角色**, type a name, **确定**, then **进入游戏**.
 
 Do not install with the original `install.exe` on a non-Chinese Windows: it is an ANSI program and writes the 34
 files with Chinese names (music, portraits...) with broken names. `tools/install_client.py` writes them correctly.
 
-To start only the server, use `IniciarServidor.bat` (with `-v` it logs every packet). Accounts and characters are
+`IniciarServidor.bat -v` logs every packet. Accounts and characters are
 stored in `server/data/pw.db` (SQLite, created on the first run). New characters start at their race's birth
 point (the terrain height there is the same as in 0.7.2).
 
@@ -167,8 +170,8 @@ live in the 0.7.2 repository).
 
 ```
 ./
-├─ IniciarJogo.bat               installs/prepares the client, starts the server and the game
-├─ IniciarServidor.bat           server only (-v = log every packet), port 29050
+├─ IniciarInstalador.bat         step 1: installs, verifies and prepares the client
+├─ IniciarServidor.bat           step 2: starts the server (port 29050) and opens the game (-v = log every packet)
 ├─ RestaurarClienteOriginal.bat  undoes the changes made to the client
 ├─ Comandos.md                   chat commands, teleports, quest and skill masters
 ├─ server/                       server (Python 3, standard library only), adapted from the 0.7.2 project
@@ -186,6 +189,7 @@ live in the 0.7.2 repository).
 │  ├─ config.json                  port and default birth point
 │  └─ data/                        spawns.json, skills.json, rules126.json, addons126.json (pw.db: not included)
 ├─ tools/
+│  ├─ abrir_jogo.bat               opens the game once the server listens (used by IniciarServidor.bat)
 │  ├─ install_client.py            installs the client from data1.cab + data2.cab (--verify, --manifest)
 │  ├─ client_0.5.0_closedbeta.sha256
 │  ├─ setup_client.py              prepares the client for the local server
