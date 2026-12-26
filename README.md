@@ -140,6 +140,7 @@ The client is started as `ElementClient.exe game:pw`, the argument its launcher 
 | NPC record in `NPC_INFO_LIST` (S2C 0x09) | 25 bytes: u16 state | 27 bytes: u32 state |
 | Item instance bytes (equipment) | 5 ints (req level, strength, agility, durability, max), int-sized lengths and counts | 6 shorts + 2 ints, short lengths |
 | Item prices | one price (shop); selling = price / 4 | price + shop price |
+| Experience per level | `elements.data` list 77: `500 × level²` (500, 2,000, 4,500…), 150 levels; the server levels up with this table | the 0.7.2 server uses the 1.2.6 table (55, 220, 495…) |
 
 The S2C differences are applied in one place, `adapt_s2c_050()` in `server/pwserver/session.py`: commands above
 `0xb1` are dropped and the commands that lost trailing fields are cut to their 0.5.0 size.

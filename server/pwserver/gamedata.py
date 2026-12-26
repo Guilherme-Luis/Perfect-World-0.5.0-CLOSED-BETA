@@ -23,6 +23,8 @@ TALK_LIST = 58
 TAIL_SIZES = [472, 344, 196, 336, 464, 336, 208, 204, 68, 68, 356, 196, 144, 548, 456, 404, 340, 336, 668,
               68, 360, 72]
 MONSTER_LIST, NPC_LIST = 38, 57
+SKILL_SERVICE_LIST = 48
+LEVEL_EXP_LIST = 77         # PLAYER_LEVELEXP_CONFIG: id, name, int exp[150]
 EQUIP_LISTS = (3, 6, 9)
 # items whose instance bytes are not mapped for 0.5.0 yet (flying swords and wings): the server does not
 # create them (the client crashes reading an equipment without valid bytes, CECIvtrEquip 0x451260)
@@ -143,6 +145,14 @@ class GameData:
             nid = struct.unpack_from('<I', r, 0)[0]
             self.npcs[nid] = NpcTempl(nid, _name(r[4:68]), _path(r[0x50:0xd0]), struct.unpack_from('<i', r, 0x4c)[0],
                                       struct.unpack_from('<i', r, 0x304)[0])
+        # [0.5.0] NPC skill-teaching services (list 48, 200 bytes: id, name, u32 skills[32]); the class masters
+        # point to them from NPC_ESSENCE +0x2fc: 武侠技能 2252 / 武侠宗师 2809, 法师 2253 / 2810, 妖兽 2254 / 2811,
+        # 羽灵 2255 / 2812 (no 羽芒 list in 0.5.0)
+        self.skill_services = {}
+        off, cnt = offsets[SKILL_SERVICE_LIST]
+        for k in range(cnt):
+            r = d[off + k * LIST_SIZES[SKILL_SERVICE_LIST]:]
+            self.skill_services[struct.unpack_from('<I', r, 0)[0]] = [x for x in struct.unpack_from('<32I', r, 68) if x]
         self.items = {}
         cjk = lambda s: sum('\u4e00' <= c <= '\u9fff' for c in s)
         for li in ITEM_LISTS:
@@ -241,7 +251,7 @@ class GameData:
                 'equip_mask': self.decoration_subs.get(g(8), 0), 'fixed_props': 0, **addon_lists(r, 0x224, 0x234)}
             if did in self.items:
                 self.items[did].shop_price, self.items[did].price = g(0x220), g(0x220) // 4
-        # the talk scripts and the 22 lists after them: walked only to check the layout
+        # the talk scripts and the 22 lists after them: walked to check the layout (and to find list 77)
         q = p + 4
         for _ in range(struct.unpack_from('<I', d, p)[0]):
             q += 4 + 0x80
@@ -250,8 +260,14 @@ class GameData:
                 q += 8
                 tl = struct.unpack_from('<i', d, q)[0]; q += 4 + tl * 2
                 no = struct.unpack_from('<i', d, q)[0]; q += 4 + no * 0x88
-        for sz in TAIL_SIZES:
-            q += 4 + struct.unpack_from('<I', d, q)[0] * sz
+        self.level_exp = []
+        for k, sz in enumerate(TAIL_SIZES):
+            cnt = struct.unpack_from('<I', d, q)[0]
+            if TALK_LIST + 1 + k == LEVEL_EXP_LIST and cnt:
+                # [0.5.0] experience from level n to n+1 (PLAYER_LEVELEXP_CONFIG: id, name, int exp[150] at +0x44):
+                # 500 * n^2 (500, 2000, 4500 ... 11250000), 150 levels.  (1.2.6 has another table: 55, 220, 495 ...)
+                self.level_exp = list(struct.unpack_from('<150i', d, q + 4 + 0x44))
+            q += 4 + cnt * sz
         if q != len(d):
             raise ValueError('elements.data: layout da 0.5.0 nao bate (%d de %d bytes)' % (q, len(d)))
         # not mapped for 0.5.0 yet: flying swords / wings (their item bytes differ), teleports (0.5.0 has no
