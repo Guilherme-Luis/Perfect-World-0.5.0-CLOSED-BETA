@@ -1,0 +1,25 @@
+# Lista branca: o repositorio guarda so o codigo, os dados derivados e a documentacao deste estudo.
+# Arquivos do jogo (cliente 0.5.0 Closed Beta: data1.cab, data2.cab, install.exe, o .rar, a pasta instalada
+# pw-2005 e qualquer copia instalada) pertencem a Beijing Perfect World e NAO entram no repositorio.
+/*
+!/.gitignore
+!/README.md
+!/Comandos.md
+!/IniciarJogo.bat
+!/IniciarServidor.bat
+!/RestaurarClienteOriginal.bat
+!/requirements-tools.txt
+!/server/
+!/tools/
+
+# servidor: dados de jogadores, logs e copias de seguranca ficam fora
+/server/data/pw.db*
+/server/data/*.bak
+/server/data/admin.txt
+/server/logs/
+__pycache__/
+*.pyc
+
+# ferramentas: ambiente Python e arquivos gerados ficam fora
+/tools/venv/
+/tools/re/*.pkl

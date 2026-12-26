@@ -1,0 +1,5 @@
+# Somente para as ferramentas de engenharia reversa (tools/re: tabelas de protocolo, layout do elements.data,
+# habilidades do ElementSkill.dll). O servidor e o instalador do cliente usam apenas a biblioteca padrao do Python.
+capstone==5.0.9
+pefile==2024.8.26
+unicorn==2.1.4
