@@ -43,6 +43,21 @@ nesses três pontos é a mesma da 0.7.2.
 | `!ir -1442 242.16 1383.11` | região de 万化城 | Bárbaros (妖族) |
 | `!ir -317.43 218.09 -910.99` | região de 积羽城 | Elfos alados (羽族) |
 
+## Cidades
+
+Pontos de renascimento das cidades, tirados do `maps/world/precinct.clt` da 0.5.0 (o lugar onde o jogo revive
+quem morre na região). A altura vai junto porque o ponto de 祖龙城 fica sobre uma construção, 9 m acima do
+terreno.
+
+| Comando | Cidade |
+|---|---|
+| `!ir 1464.88 256.66 1311.92` | 祖龙城 (Cidade do Dragão), dentro da cidade |
+| `!ir 1464 1120` | 祖龙城, parte sul da cidade, no chão |
+| `!ir 382.62 265.99 3330.3` | 剑仙城 |
+| `!ir -1441.27 250.2 1091.86` | 万化城 |
+| `!ir -696.29 218.96 -1178.81` | 积羽城 |
+| `!ir 2471.61 218.87 3048.12` | 渔村, ponto de renascimento da região de 万劫城 |
+
 ## Missões
 
 As missões são as da 0.5.0. Para começar, fale com o 指引者 ao lado do ponto de nascimento dos humanos
