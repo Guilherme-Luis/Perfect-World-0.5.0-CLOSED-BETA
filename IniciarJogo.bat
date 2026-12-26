@@ -1,6 +1,6 @@
 @echo off
-rem Perfect World 0.5.0 Closed Beta: instala o cliente (a partir dos CDs data1.cab + data2.cab, so na primeira
-rem vez), prepara-o, abre o servidor numa janela propria e depois o jogo.
+rem Perfect World 0.5.0 Closed Beta: instala o cliente (a partir do Perfect-world2_closebeta047.rar, ou dos
+rem CDs data1.cab + data2.cab, so na primeira vez), prepara-o, abre o servidor numa janela propria e depois o jogo.
 cd /d "%~dp0"
 set "PY="
 where py >nul 2>nul && set "PY=py -3"

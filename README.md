@@ -21,17 +21,21 @@ and 15,932 monsters, all with 0.5.0 templates, models and names.
 
 - **Windows** (the 2005 client is a 32-bit Windows executable; tested on Windows 11).
 - **Python 3.10 or newer** on the PATH (`py` or `python`). The server only uses the standard library.
-- **The 0.5.0 Closed Beta client CDs**: `data1.cab` and `data2.cab` (from `world2_closebeta047-….rar`), in the
-  project folder or in folders `PW_DISK1` / `PW_DISK2`. Every installed file can be checked against
+- **The 0.5.0 Closed Beta client archive** `Perfect-world2_closebeta047.rar` (it also circulates as
+  `world2_closebeta047-470bfb6f41947f8c0d5ebcab390e838621326a72.rar`; that hex is its SHA-1), placed in the
+  project folder with any name ending in `.rar`. It is read in place with Windows' own `tar.exe` (Windows 10
+  1803 or newer): nothing needs to be extracted. `data1.cab` + `data2.cab` already extracted (in the project
+  folder or in `PW_DISK1` / `PW_DISK2`) also work. Every installed file can be checked against
   [`tools/client_0.5.0_closedbeta.sha256`](tools/client_0.5.0_closedbeta.sha256) (690 files;
   `ElementClient.exe` = `d7478016e3253dd7087d6346735b819bcdc76c2b909a38f73fb8be795e76b3c6`).
 
 ## How to run
 
-1. Put `data1.cab` and `data2.cab` in the project folder.
+1. Put `Perfect-world2_closebeta047.rar` in the project folder.
 2. Double-click **`IniciarJogo.bat`**. On the first run it:
-   - installs the client into `pw-2005` directly from the CDs, without running the 2005 installer
-     (`tools/install_client.py`, a minute or two), and checks the 690 files against the SHA-256 list;
+   - installs the client into `pw-2005` straight from the archive's two CD files, without extracting the
+     archive and without running the 2005 installer (`tools/install_client.py`, about a minute); it checks
+     the archive's SHA-1 and then the 690 installed files against the SHA-256 list;
    - prepares the client for the local server (`tools/setup_client.py`, see
      [Changes made to the client](#changes-made-to-the-client));
    - opens the server in its own window (port **29050**, so that the 0.7.2 server on port 29000 can run at the

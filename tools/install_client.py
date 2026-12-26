@@ -7,16 +7,19 @@ is the one of the 0.7.2 public beta, except that names are ANSI (GBK) instead of
   file     blocks x { u32 compressed size, u32 original size, zlib data }
 
 Sources looked for in the project root (the first one found is used):
-  - data1.cab + data2.cab in the root (as the Closed Beta archive extracts them)
-  - folders PW_DISK1, PW_DISK2 with data1.cab / data2.cab
+  - Perfect-world2_closebeta047.rar (any .rar holding data1.cab and data2.cab; the archive circulates as
+    world2_closebeta047-470bfb6f41947f8c0d5ebcab390e838621326a72.rar, the hex being its SHA-1).  It is read
+    directly, without extracting it: Windows' own tar.exe (bsdtar / libarchive, Windows 10 1803 and later)
+    writes each .cab to a pipe (tar -xOf) and the stream below is decoded on the fly.
   - any .zip holding data1.cab and data2.cab, read directly without extracting it
+  - data1.cab + data2.cab in the root (the archive extracted by hand), or folders PW_DISK1, PW_DISK2
 
 usage: python tools/install_client.py [source] [destination]     (default destination: ./pw-2005)
        python tools/install_client.py --verify [client folder]       (checks the files against the list
                                                                        tools/client_0.5.0_closedbeta.sha256)
        python tools/install_client.py --manifest [source]            (rewrites that list from the CDs)
 """
-import glob, hashlib, os, struct, sys, zipfile, zlib
+import glob, hashlib, os, shutil, struct, subprocess, sys, zipfile, zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = os.path.join(ROOT, 'tools', 'client_0.5.0_closedbeta.sha256')
@@ -24,6 +27,7 @@ EXE = 'ElementClient.exe'
 # files that tools/setup_client.py changes on purpose (their originals are kept as .orig / .bak)
 CHANGED = {'element/dbserver.conf': 'element/dbserver.conf.orig', 'element/ElementClient.exe': 'element/ElementClient.exe.orig'}
 NCABS = 2
+RAR_SHA1 = '470bfb6f41947f8c0d5ebcab390e838621326a72'    # world2_closebeta047-<sha1>.rar
 
 
 def verify(dest):
@@ -68,13 +72,65 @@ class Stream:
         return bytes(out)
 
 
+def tar_exe():
+    t = os.path.join(os.environ.get('SystemRoot', r'C:\Windows'), 'System32', 'tar.exe')
+    return t if os.path.exists(t) else shutil.which('tar')
+
+
+class TarMember:
+    """One member of an archive read through `tar -xOf` (the file's bytes on stdout)."""
+    def __init__(self, archive, member):
+        self.p = subprocess.Popen([tar_exe(), '-xOf', archive, member], stdout=subprocess.PIPE,
+                                  stderr=subprocess.DEVNULL)
+
+    def read(self, n):
+        return self.p.stdout.read(n)
+
+    def close(self):
+        self.p.stdout.close()
+        if self.p.poll() is None:
+            self.p.kill()
+        self.p.wait()
+
+
+def rar_members(path):
+    """-> {basename lower: member name} of a .rar, listed by tar (None when tar cannot read it)"""
+    if not tar_exe():
+        return None
+    r = subprocess.run([tar_exe(), '-tf', path], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    # tar exits with 1 when it skips the entry whose GBK name it cannot read (安装说明.txt): not needed
+    names = [n for n in r.stdout.decode('utf-8', 'replace').splitlines() if n]
+    return {n.replace('\\', '/').rsplit('/', 1)[-1].lower(): n for n in names}
+
+
+def check_rar(path):
+    h = hashlib.sha1()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 22), b''):
+            h.update(chunk)
+    if h.hexdigest() == RAR_SHA1:
+        print('arquivo .rar conferido (SHA-1 %s)' % RAR_SHA1)
+    else:
+        print('AVISO: este .rar nao e o world2_closebeta047 conhecido (SHA-1 %s); instalando mesmo assim,'
+              % h.hexdigest())
+        print('       a verificacao no fim diz se o cliente ficou igual ao dos CDs.')
+
+
 def find_source(arg=None):
     """-> list of callables opening data1/2.cab, and a description"""
     cands = [arg] if arg else []
-    cands += [ROOT] + sorted(glob.glob(os.path.join(ROOT, '*.zip')))
+    cands += sorted(glob.glob(os.path.join(ROOT, '*.rar'))) + sorted(glob.glob(os.path.join(ROOT, '*.zip'))) + [ROOT]
     cabs = range(1, NCABS + 1)
     for c in cands:
         if not c or not os.path.exists(c):
+            continue
+        if os.path.isfile(c) and c.lower().endswith('.rar'):
+            names = rar_members(c)
+            if names and all('data%d.cab' % i in names for i in cabs):
+                check_rar(c)
+                return [lambda n=names['data%d.cab' % i]: TarMember(c, n) for i in cabs], c
+            if names is None:
+                print('AVISO: tar.exe nao encontrado (Windows 10 1803 ou mais novo); nao consigo ler %s' % c)
             continue
         if os.path.isfile(c) and zipfile.is_zipfile(c):
             z = zipfile.ZipFile(c)
@@ -155,8 +211,8 @@ def main():
         return 0
     openers, where = find_source(src_arg)
     if not openers:
-        print('ERRO: nao encontrei o cliente. Coloque na pasta do projeto os arquivos data1.cab e data2.cab')
-        print('      do instalador da Closed Beta (ou as pastas PW_DISK1 e PW_DISK2).')
+        print('ERRO: nao encontrei o cliente. Coloque na pasta do projeto o arquivo')
+        print('      Perfect-world2_closebeta047.rar (ou os arquivos data1.cab e data2.cab extraidos dele).')
         return 1
     print('Instalando o cliente a partir de %s ...' % where)
     install(openers, dest)
